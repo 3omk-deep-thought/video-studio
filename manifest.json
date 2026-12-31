@@ -1,0 +1,15 @@
+{
+  "name": "الاستوديو",
+  "short_name": "الاستوديو",
+  "description": "شخصيات، سيناريو، قائمة مهام، ونتائج — كلها على جهازك",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
