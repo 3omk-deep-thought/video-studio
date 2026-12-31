@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<title>الاستوديو</title>
+<style>
+:root{
+  --bg:#0b0d10; --card:#141a20; --card2:#1b232b; --line:#243039;
+  --txt:#e8eef3; --dim:#93a3b1; --accent:#22c58b; --accent2:#0f6b4f;
+  --danger:#ef5b5b; --warn:#e8b44a; --radius:14px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt)}
+body{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;font-size:15px;line-height:1.7;
+  padding-bottom:84px; overscroll-behavior-y:contain}
+header{position:sticky;top:0;z-index:20;background:rgba(11,13,16,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:0}
+header .sub{font-size:11px;color:var(--dim);margin-inline-start:auto;display:flex;gap:6px}
+main{padding:14px 12px 10px;max-width:820px;margin:0 auto}
+section{display:none}
+section.on{display:block}
+h2{font-size:15px;margin:0 0 10px;color:var(--dim);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+label{display:block;font-size:12px;color:var(--dim);margin:8px 0 4px}
+input,textarea,select,button{font-family:inherit;font-size:15px}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--card2);border:1px solid var(--line);
+  color:var(--txt);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent2)}
+textarea{resize:vertical;min-height:64px}
+button{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+button:active{transform:scale(.985)}
+button.primary{background:var(--accent);color:#062018;border-color:transparent;font-weight:700}
+button.ghost{background:transparent}
+button.danger{color:var(--danger);border-color:#3a2226}
+button.small{padding:6px 10px;font-size:13px;border-radius:8px}
+.fab{position:fixed;inset-inline-start:14px;bottom:78px;z-index:15}
+.fab button{background:var(--accent);color:#062018;border:none;font-weight:700;border-radius:999px;
+  padding:12px 18px;box-shadow:0 8px 24px rgba(34,197,139,.28)}
+nav{position:fixed;bottom:0;inset-inline:0;z-index:20;background:rgba(15,19,24,.97);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:none;color:var(--dim);font-size:11px;display:flex;flex-direction:column;
+  gap:2px;align-items:center;padding:6px 2px;border-radius:10px}
+nav button.on{color:var(--accent)}
+nav .ico{font-size:17px;line-height:1}
+.thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--card2);border:1px solid var(--line);flex:0 0 auto}
+.muted{color:var(--dim);font-size:12px}
+.pill{font-size:11px;padding:3px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--dim)}
+.pill.ok{color:#0b2b1f;background:var(--accent);border-color:transparent;font-weight:700}
+.pill.no{color:#2b0b0b;background:var(--danger);border-color:transparent;font-weight:700}
+pre{background:#0e1318;border:1px solid var(--line);border-radius:10px;padding:10px;overflow:auto;
+  font-size:11px;line-height:1.5;direction:ltr;text-align:left;max-height:340px;white-space:pre}
+video{width:100%;border-radius:10px;background:#000;display:block}
+.empty{color:var(--dim);text-align:center;padding:22px 8px;font-size:13px;border:1px dashed var(--line);border-radius:var(--radius)}
+.toast{position:fixed;bottom:96px;inset-inline:0;margin:auto;width:max-content;max-width:88%;background:var(--accent);
+  color:#062018;font-weight:700;padding:10px 16px;border-radius:999px;z-index:40;opacity:0;pointer-events:none;
+  transition:opacity .2s, transform .2s;transform:translateY(8px)}
+.toast.on{opacity:1;transform:translateY(0)}
+.count{font-size:11px;color:var(--dim)}
+hr{border:none;border-top:1px solid var(--line);margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>الاستوديو</h1>
+  <div class="sub">
+    <button class="small ghost" id="btnExport">تصدير</button>
+    <button class="small ghost" id="btnImport">استيراد</button>
+    <input type="file" id="fileImport" accept="application/json" hidden>
+  </div>
+</header>
+
+<main>
+  <section id="tab-characters" class="on">
+    <h2>مكتبة الشخصيات <span class="count" id="cCount"></span></h2>
+    <div id="charList"></div>
+    <button class="primary" id="addChar" style="width:100%">+ شخصية جديدة</button>
+    <p class="muted" style="margin-top:12px">كل شخصية: صورة مرجعية واحدة + وصف ثابت يُضاف لكل لقطة تظهر فيها. هذا هو سر ثبات الوجه بين المشاهد.</p>
+  </section>
+
+  <section id="tab-scenes">
+    <h2>السيناريو <span class="count" id="sCount"></span></h2>
+    <div id="sceneList"></div>
+    <button class="primary" id="addScene" style="width:100%">+ لقطة جديدة</button>
+  </section>
+
+  <section id="tab-jobs">
+    <h2>قائمة المهام</h2>
+    <div class="card">
+      <div class="row wrap" style="gap:8px">
+        <button class="primary" id="buildJobs">بناء القائمة</button>
+        <button id="copyJobs">نسخ</button>
+        <button id="dlJobs">تنزيل</button>
+      </div>
+      <p class="muted" style="margin:10px 0 0">القائمة هي ما يقرأه العامل على Kaggle: لكل لقطة ملف واحد، مع الصورة المرجعية والوصف والثواني.</p>
+    </div>
+    <pre id="jobsOut"></pre>
+  </section>
+
+  <section id="tab-results">
+    <h2>النتائج <span class="count" id="rCount"></span></h2>
+    <div class="card">
+      <input type="file" id="fileVideo" accept="video/*" multiple hidden>
+      <button class="primary" id="pickVideo" style="width:100%">+ أضف مقاطع منتهية (mp4)</button>
+      <p class="muted" style="margin:8px 0 0">المقاطع تبقى في هذا الجهاز فقط، لا تُرفع إلى أي مكان.</p>
+    </div>
+    <div id="resList"></div>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="characters" class="on"><span class="ico">◍</span>الشخصيات</button>
+  <button data-tab="scenes"><span class="ico">≡</span>السيناريو</button>
+  <button data-tab="jobs"><span class="ico">↧</span>المهام</button>
+  <button data-tab="results"><span class="ico">▷</span>النتائج</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ---------- storage: IndexedDB (state + video blobs) ---------- */
+const DB=(()=>{let p;
+  const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open("studio",1);
+    r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("kv"))r.result.createObjectStore("kv");};
+    r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));
+  const req=(r)=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+  return {
+    async get(k){const db=await open();return req(db.transaction("kv").objectStore("kv").get(k));},
+    async set(k,v){const db=await open();return req(db.transaction("kv","readwrite").objectStore("kv").put(v,k));},
+    async del(k){const db=await open();return req(db.transaction("kv","readwrite").objectStore("kv").delete(k));},
+    async keys(){const db=await open();return req(db.transaction("kv").objectStore("kv").getAllKeys());}
+  };
+})();
+
+const uid=(p)=>p+"_"+Math.random().toString(36).slice(2,9);
+let state={characters:[],scenes:[],results:[]};
+let videoURLs={};
+
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("on");
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1800);}
+
+async function save(){await DB.set("state",state);}
+
+/* ---------- image handling: shrink before storing ---------- */
+function shrinkImage(file,max=900,q=.85){
+  return new Promise((res,rej)=>{
+    const img=new Image();const url=URL.createObjectURL(file);
+    img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",q));};
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("image"));};
+    img.src=url;});
+}
+
+/* ---------- characters ---------- */
+function renderCharacters(){
+  const box=document.getElementById("charList");
+  document.getElementById("cCount").textContent=state.characters.length?("("+state.characters.length+")"):"";
+  if(!state.characters.length){box.innerHTML='<div class="empty">لا شخصيات بعد. ابدأ بواحدة.</div>';return;}
+  box.innerHTML="";
+  state.characters.forEach((ch,i)=>{
+    const el=document.createElement("div");el.className="card";
+    el.innerHTML=`
+      <div class="row" style="align-items:flex-start">
+        ${ch.image?`<img class="thumb" src="${ch.image}" alt="">`:`<div class="thumb"></div>`}
+        <div style="flex:1;min-width:0">
+          <input type="text" data-f="name" placeholder="اسم الشخصية" value="${esc(ch.name)}">
+          <div class="row" style="margin-top:8px;gap:6px">
+            <label class="small" style="margin:0;flex:1">
+              <input type="file" accept="image/*" data-f="img" hidden>
+              <span class="pill" style="display:inline-block;cursor:pointer">${ch.image?"تغيير الصورة":"إضافة صورة"}</span>
+            </label>
+            <button class="small danger" data-f="del">حذف</button>
+          </div>
+        </div>
+      </div>
+      <label>الوصف الثابت (يُضاف لكل لقطة)</label>
+      <textarea data-f="prompt" placeholder="رجل ثلاثيني، شعر قصير أسود، قميص رمادي، ملامح هادئة...">${esc(ch.prompt)}</textarea>
+      <label>ملاحظات</label>
+      <input type="text" data-f="notes" placeholder="اختياري" value="${esc(ch.notes)}">
+    `;
+    el.querySelector('[data-f=name]').oninput=e=>{ch.name=e.target.value;save();fillCharSelects();};
+    el.querySelector('[data-f=prompt]').oninput=e=>{ch.prompt=e.target.value;save();};
+    el.querySelector('[data-f=notes]').oninput=e=>{ch.notes=e.target.value;save();};
+    el.querySelector('[data-f=img]').onchange=async e=>{
+      const f=e.target.files[0];if(!f)return;
+      try{ch.image=await shrinkImage(f);await save();renderCharacters();toast("تم حفظ الصورة");}
+      catch(_){toast("تعذّرت الصورة");}};
+    el.querySelector('[data-f=del]').onclick=async()=>{
+      if(!confirm("حذف الشخصية؟"))return;state.characters.splice(i,1);await save();renderCharacters();fillCharSelects();};
+    box.appendChild(el);
+  });
+}
+
+/* ---------- scenes ---------- */
+function renderScenes(){
+  const box=document.getElementById("sceneList");
+  document.getElementById("sCount").textContent=state.scenes.length?("("+state.scenes.length+")"):"";
+  if(!state.scenes.length){box.innerHTML='<div class="empty">لا لقطات بعد. أضف أول لقطة.</div>';return;}
+  box.innerHTML="";
+  state.scenes.forEach((s,i)=>{
+    const el=document.createElement("div");el.className="card";
+    const opts=state.characters.map(c=>`<option value="${c.id}" ${c.id===s.characterId?"selected":""}>${esc(c.name||"بلا اسم")}</option>`).join("");
+    el.innerHTML=`
+      <div class="row"><span class="pill">لقطة ${i+1}</span>
+        <div style="margin-inline-start:auto" class="row" style="gap:4px">
+          <button class="small" data-f="up" ${i===0?"disabled":""}>▲</button>
+          <button class="small" data-f="down" ${i===state.scenes.length-1?"disabled":""}>▼</button>
+          <button class="small danger" data-f="del">حذف</button>
+        </div>
+      </div>
+      <label>سطر السرد / الحوار</label>
+      <textarea data-f="narration" placeholder="ما يُقال في هذه اللقطة">${esc(s.narration)}</textarea>
+      <label>الشخصية</label>
+      <select data-f="characterId"><option value="">بلا شخصية</option>${opts}</select>
+      <label>وصف اللقطة</label>
+      <textarea data-f="shot" placeholder="ماذا يحدث، أين، وماذا نرى">${esc(s.shot)}</textarea>
+      <div class="row" style="gap:8px">
+        <div style="flex:1"><label>الثواني</label>
+          <input type="number" data-f="seconds" min="1" max="20" step="1" value="${s.seconds||5}"></div>
+        <div style="flex:1"><label>الكاميرا</label>
+          <input type="text" data-f="camera" placeholder="مثلا: قريبة، ثابتة" value="${esc(s.camera)}"></div>
+      </div>`;
+    const set=(k,v)=>{s[k]=v;save();};
+    el.querySelector('[data-f=narration]').oninput=e=>set("narration",e.target.value);
+    el.querySelector('[data-f=shot]').oninput=e=>set("shot",e.target.value);
+    el.querySelector('[data-f=camera]').oninput=e=>set("camera",e.target.value);
+    el.querySelector('[data-f=seconds]').oninput=e=>set("seconds",Number(e.target.value)||5);
+    el.querySelector('[data-f=characterId]').onchange=e=>set("characterId",e.target.value);
+    el.querySelector('[data-f=up]').onclick=async()=>{if(i>0){[state.scenes[i-1],state.scenes[i]]=[state.scenes[i],state.scenes[i-1]];await save();renderScenes();}};
+    el.querySelector('[data-f=down]').onclick=async()=>{if(i<state.scenes.length-1){[state.scenes[i+1],state.scenes[i]]=[state.scenes[i],state.scenes[i+1]];await save();renderScenes();}};
+    el.querySelector('[data-f=del]').onclick=async()=>{if(!confirm("حذف اللقطة؟"))return;state.scenes.splice(i,1);await save();renderScenes();};
+    box.appendChild(el);
+  });
+}
+
+/* ---------- job list ---------- */
+function slug(s){return (s||"").trim().replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,40)||"x";}
+function buildJobs(){
+  const defaults={model:"Wan-AI/Wan2.2-TI2V-5B-Diffusers",width:704,height:480,fps:24,steps:30,guidance:5.0};
+  const byId=Object.fromEntries(state.characters.map(c=>[c.id,c]));
+  const jobs=state.scenes.map((s,i)=>{
+    const ch=s.characterId?byId[s.characterId]:null;
+    const parts=[s.shot&&s.shot.trim(),ch&&ch.prompt&&ch.prompt.trim(),s.camera&&("الكاميرا: "+s.camera.trim())].filter(Boolean);
+    const secs=Number(s.seconds)||5;
+    return {
+      job_id:"s"+String(i+1).padStart(3,"0"),
+      scene:i+1,
+      seconds:secs,
+      frames:Math.round(secs*defaults.fps/4)*4+1,
+      character:ch?{name:ch.name||"",ref:ch.image?("characters/"+slug(ch.name||("c"+i))+".jpg"):""}:null,
+      prompt:parts.join(" — "),
+      narration:s.narration||"",
+      negative:"subtitles, watermark, text, cartoon, low quality, deformed hands, extra fingers, distorted face",
+      out:"clips/s"+String(i+1).padStart(3,"0")+".mp4"
+    };
+  });
+  return {version:1,created_at:new Date().toISOString(),defaults,jobs};
+}
+async function showJobs(){
+  const j=buildJobs();
+  const txt=JSON.stringify(j,null,2);
+  document.getElementById("jobsOut").textContent=txt;
+  await DB.set("jobs",j);
+  toast(j.jobs.length?("جاهزة: "+j.jobs.length+" لقطة"):"لا لقطات");
+}
+
+/* ---------- results ---------- */
+async function renderResults(){
+  const box=document.getElementById("resList");
+  document.getElementById("rCount").textContent=state.results.length?("("+state.results.length+")"):"";
+  if(!state.results.length){box.innerHTML='<div class="empty">لا نتائج بعد.</div>';return;}
+  box.innerHTML="";
+  for(const [i,r] of state.results.entries()){
+    if(!videoURLs[r.id]){const b=await DB.get("video:"+r.id);if(b)videoURLs[r.id]=URL.createObjectURL(b);}
+    const el=document.createElement("div");el.className="card";
+    const opts=state.scenes.map((s,si)=>`<option value="${si+1}" ${String(si+1)===String(r.scene)?"selected":""}>لقطة ${si+1}</option>`).join("");
+    el.innerHTML=`
+      <div class="row"><span class="pill ${r.status==="approved"?"ok":r.status==="rejected"?"no":""}">
+        ${r.status==="approved"?"مقبول":r.status==="rejected"?"مرفوض":"قيد المراجعة"}</span>
+        <span class="muted" style="margin-inline-start:auto">${esc(r.name||"")}</span>
+      </div>
+      ${videoURLs[r.id]?`<video src="${videoURLs[r.id]}" controls playsinline preload="metadata"></video>`:`<div class="empty">المقطع غير موجود على هذا الجهاز</div>`}
+      <div class="row" style="margin-top:8px;gap:6px">
+        <select data-f="scene" style="flex:1"><option value="">بلا ربط</option>${opts}</select>
+        <button class="small" data-f="ok">قبول</button>
+        <button class="small" data-f="no">رفض</button>
+        <button class="small" data-f="up" ${i===0?"disabled":""}>▲</button>
+        <button class="small" data-f="down" ${i===state.results.length-1?"disabled":""}>▼</button>
+        <button class="small danger" data-f="del">حذف</button>
+      </div>`;
+    el.querySelector('[data-f=ok]').onclick=async()=>{r.status="approved";await save();renderResults();};
+    el.querySelector('[data-f=no]').onclick=async()=>{r.status="rejected";await save();renderResults();};
+    el.querySelector('[data-f=scene]').onchange=async e=>{r.scene=e.target.value;await save();};
+    el.querySelector('[data-f=up]').onclick=async()=>{if(i>0){[state.results[i-1],state.results[i]]=[state.results[i],state.results[i-1]];await save();renderResults();}};
+    el.querySelector('[data-f=down]').onclick=async()=>{if(i<state.results.length-1){[state.results[i+1],state.results[i]]=[state.results[i],state.results[i+1]];await save();renderResults();}};
+    el.querySelector('[data-f=del]').onclick=async()=>{if(!confirm("حذف المقطع؟"))return;
+      await DB.del("video:"+r.id);if(videoURLs[r.id])URL.revokeObjectURL(videoURLs[r.id]);
+      delete videoURLs[r.id];state.results.splice(i,1);await save();renderResults();};
+    box.appendChild(el);
+  }
+}
+
+/* ---------- export / import ---------- */
+function exportJSON(){
+  const data={version:1,exported_at:new Date().toISOString(),
+    characters:state.characters,
+    scenes:state.scenes,
+    results:state.results.map(r=>({id:r.id,name:r.name,scene:r.scene,status:r.status}))};
+  const b=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);
+  a.download="studio-"+new Date().toISOString().slice(0,10)+".json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("تم التصدير");
+}
+async function importJSON(file){
+  try{
+    const d=JSON.parse(await file.text());
+    state.characters=Array.isArray(d.characters)?d.characters:[];
+    state.scenes=Array.isArray(d.scenes)?d.scenes:[];
+    state.results=Array.isArray(d.results)?d.results.map(r=>({...r,status:r.status||"pending"})):[];
+    await save();renderAll();toast("تم الاستيراد");
+  }catch(_){toast("الملف غير صالح");}
+}
+
+/* ---------- nav ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function fillCharSelects(){renderScenes();}
+function renderAll(){renderCharacters();renderScenes();renderResults();}
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll("section").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");document.getElementById("tab-"+b.dataset.tab).classList.add("on");
+  if(b.dataset.tab==="results")renderResults();
+});
+
+document.getElementById("addChar").onclick=async()=>{state.characters.push({id:uid("c"),name:"",image:"",prompt:"",notes:""});await save();renderCharacters();};
+document.getElementById("addScene").onclick=async()=>{
+  state.scenes.push({id:uid("s"),narration:"",characterId:"",shot:"",seconds:5,camera:""});await save();renderScenes();};
+document.getElementById("buildJobs").onclick=showJobs;
+document.getElementById("copyJobs").onclick=async()=>{
+  try{await navigator.clipboard.writeText(document.getElementById("jobsOut").textContent);toast("تم النسخ");}
+  catch(_){toast("النسخ غير متاح، استعمل التنزيل");}};
+document.getElementById("dlJobs").onclick=()=>{
+  const b=new Blob([document.getElementById("jobsOut").textContent],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="jobs.json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);};
+document.getElementById("btnExport").onclick=exportJSON;
+document.getElementById("btnImport").onclick=()=>document.getElementById("fileImport").click();
+document.getElementById("fileImport").onchange=e=>{const f=e.target.files[0];if(f)importJSON(f);e.target.value="";};
+
+document.getElementById("pickVideo").onclick=()=>document.getElementById("fileVideo").click();
+document.getElementById("fileVideo").onchange=async e=>{
+  const files=[...e.target.files];e.target.value="";
+  for(const f of files){
+    const id=uid("r");
+    await DB.set("video:"+id,f);
+    state.results.push({id,name:f.name,scene:"",status:"pending"});
+  }
+  await save();toast("أُضيف "+files.length);renderResults();
+};
+
+(async()=>{
+  const s=await DB.get("state");
+  if(s&&typeof s==="object"){state={characters:s.characters||[],scenes:s.scenes||[],results:s.results||[]};}
+  renderAll();
+})();
+</script>
+</body>
+</html>
