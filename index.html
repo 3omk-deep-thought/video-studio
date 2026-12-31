@@ -144,7 +144,10 @@ let videoURLs={};
 function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("on");
   clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1800);}
 
-async function save(){await DB.set("state",state);}
+async function save(){
+  try{await DB.set("state",state);}
+  catch(_){try{localStorage.setItem("studio_state",JSON.stringify(state));}catch(__){}}
+}
 
 /* ---------- image handling: shrink before storing ---------- */
 function shrinkImage(file,max=900,q=.85){
@@ -368,7 +371,9 @@ document.getElementById("fileVideo").onchange=async e=>{
 };
 
 (async()=>{
-  const s=await DB.get("state");
+  let s=null;
+  try{s=await DB.get("state");}catch(_){}
+  if(!s){try{s=JSON.parse(localStorage.getItem("studio_state")||"null");}catch(_){}}
   if(s&&typeof s==="object"){state={characters:s.characters||[],scenes:s.scenes||[],results:s.results||[]};}
   renderAll();
 })();
