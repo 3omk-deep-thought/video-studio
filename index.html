@@ -101,6 +101,7 @@ hr{border:none;border-top:1px solid var(--line);margin:10px 0}
         <button class="primary" id="buildJobs">بناء القائمة</button>
         <button id="copyJobs">نسخ</button>
         <button id="dlJobs">تنزيل</button>
+        <button id="dlRefs">تنزيل الصور المرجعية</button>
       </div>
       <p class="muted" style="margin:10px 0 0">القائمة هي ما يقرأه العامل على Kaggle: لكل لقطة ملف واحد، مع الصورة المرجعية والوصف والثواني.</p>
     </div>
@@ -361,6 +362,16 @@ document.getElementById("dlJobs").onclick=()=>{
   const b=new Blob([document.getElementById("jobsOut").textContent],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="jobs.json";a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);};
+document.getElementById("dlRefs").onclick=async()=>{
+  const chars=state.characters.filter(c=>c.image);
+  if(!chars.length){toast("لا صور مرجعية بعد");return;}
+  for(const c of chars){
+    const a=document.createElement("a");
+    a.href=c.image;a.download="characters_"+slug(c.name||c.id)+".jpg";a.click();
+    await new Promise(r=>setTimeout(r,700));
+  }
+  toast("نُزّلت "+chars.length+" صورة");
+};
 document.getElementById("btnExport").onclick=exportJSON;
 document.getElementById("btnImport").onclick=()=>document.getElementById("fileImport").click();
 document.getElementById("fileImport").onchange=e=>{const f=e.target.files[0];if(f)importJSON(f);e.target.value="";};
